@@ -2,6 +2,7 @@ const express = require('express');
 const dotenv = require('dotenv');
 const connectDB = require('./config/db');
 const authRouter = require('./router/authRouter');
+const customerRouter = require('./router/customerRouter');
 
 dotenv.config();
 const app = express();
@@ -13,6 +14,7 @@ const startServer = async () => {
     await connectDB();
     try {
         app.use('/api/auth', authRouter);
+        app.use('/api/customer',customerRouter)
         app.listen(PORT, () => {
             console.log(`Server is running on port http://localhost:${PORT}`);
         });
