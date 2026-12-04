@@ -1,12 +1,14 @@
 const Customer = require('../models/customerModel')
+const mongoose = require('mongoose');
 
+const isValidId = (id) => mongoose.isValidObjectId(id);
 
 exports.createCustomer = async (req, res) => {
 
     const { name, email, phone, company, address, notes } = req.body
 
-    if (name || email || phone || company || address || notes) {
-        return res.status(400).json({ message: 'Please fill all the fields' });
+    if (!name?.trim() || !email?.trim()) {
+        return res.status(400).json({ message: 'Name and email are required' });
     }
 
     const customer = await Customer.create({
@@ -51,6 +53,14 @@ exports.getCustomer = async (req, res) => {
 exports.updateCustomer = async (req, res) => {
     if (!isValidId(req.params.id)) {
         return res.status(400).json({ message: 'Invalid customer ID' });
+    }
+
+    const allowedFields = ['name', 'email', 'phone', 'company', 'address', 'notes'];
+    const updates = Object.fromEntries(
+        Object.entries(req.body || {}).filter(([key]) => allowedFields.includes(key))
+    );
+    if (Object.keys(updates).length === 0) {
+        return res.status(400).json({ message: 'At least one valid customer field is required' });
     }
 
     const customer = await Customer.findOneAndUpdate(
